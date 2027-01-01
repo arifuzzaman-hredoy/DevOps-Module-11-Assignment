@@ -395,10 +395,25 @@ REVISION  CHANGE-CAUSE
 
 ## Bonus: Auto-Reload on ConfigMap Change
 
-See [`bonus/kustomization.yaml`](bonus/kustomization.yaml). Kustomize's `configMapGenerator` appends a content hash to the ConfigMap name (`shipfast-config-<hash>`). Whenever `index.html` or a literal value changes, the hash changes, causing Kubernetes to automatically perform a zero-downtime rolling update so **environment variables** and files both refresh automatically.
+See [`bonus/kustomization.yaml`](bonus/kustomization.yaml) and [`bonus/index.html`](bonus/index.html). Kustomize's `configMapGenerator` appends a content hash to the ConfigMap name (`shipfast-config-<hash>`). Whenever `index.html` or a literal value changes, the hash changes, causing Kubernetes to automatically perform a zero-downtime rolling update so **environment variables** and files both refresh automatically.
+
+Verified output:
 
 ```powershell
-kubectl apply -k bonus/
+kubectl kustomize --load-restrictor=LoadRestrictionsNone bonus/ | Select-String -Pattern "name: shipfast-config-"
+```
+
+```text
+  name: shipfast-config-9d4dttcf4m
+              name: shipfast-config-9d4dttcf4m
+            name: shipfast-config-9d4dttcf4m
+          name: shipfast-config-9d4dttcf4m
+```
+
+Apply with:
+
+```powershell
+kubectl kustomize --load-restrictor=LoadRestrictionsNone bonus/ | kubectl apply -f -
 ```
 
 ---
