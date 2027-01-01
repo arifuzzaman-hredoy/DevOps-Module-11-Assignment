@@ -1,0 +1,17 @@
+# Real secrets and environment files — NEVER commit these!
+.env
+.env.*
+*.env
+manifests/secret.yaml
+manifests/secret.local.yaml
+secrets/
+*secret*.real.yaml
+*.pem
+*.key
+kubeconfig*
+
+# Temporary / local artifacts
+*.tmp
+*.log
+.DS_Store
+Thumbs.db

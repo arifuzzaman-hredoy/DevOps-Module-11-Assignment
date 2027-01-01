@@ -1,0 +1,20 @@
+# Bonus: Auto-reload Deployment on ConfigMap change using Kustomize.
+# Kustomize appends a content hash to the generated ConfigMap name (e.g., shipfast-config-7k9f2d8c4b).
+# Whenever a value in config.env or index.html changes, Kustomize updates the hash and rewrites
+# references in the Deployment, triggering a zero-downtime rolling update automatically.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: shipfast
+resources:
+  - ../manifests/namespace.yaml
+  - ../manifests/deployment.yaml
+  - ../manifests/service.yaml
+configMapGenerator:
+  - name: shipfast-config
+    literals:
+      - APP_ENV=production
+      - APP_COLOR=blue
+      - APP_VERSION=1.0.0
+      - WELCOME_MSG=Welcome to ShipFast on Kubernetes!
+    files:
+      - ../manifests/index.html

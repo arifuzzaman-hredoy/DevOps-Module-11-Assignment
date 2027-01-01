@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: shipfast-clusterip
+  namespace: shipfast
+  labels:
+    app.kubernetes.io/name: shipfast-nginx
+    app.kubernetes.io/part-of: shipfast-platform
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: shipfast-nginx
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shipfast-nodeport
+  namespace: shipfast
+  labels:
+    app.kubernetes.io/name: shipfast-nginx
+    app.kubernetes.io/part-of: shipfast-platform
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: shipfast-nginx
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: 30080
+      protocol: TCP

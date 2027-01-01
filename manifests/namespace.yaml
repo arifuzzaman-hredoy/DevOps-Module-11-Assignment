@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shipfast
+  labels:
+    app.kubernetes.io/name: shipfast
+    app.kubernetes.io/part-of: shipfast-platform
+    environment: production

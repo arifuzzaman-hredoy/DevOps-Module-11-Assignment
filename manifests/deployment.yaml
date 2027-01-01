@@ -1,0 +1,95 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shipfast-nginx
+  namespace: shipfast
+  labels:
+    app.kubernetes.io/name: shipfast-nginx
+    app.kubernetes.io/version: "1.27"
+    app.kubernetes.io/part-of: shipfast-platform
+  annotations:
+    kubernetes.io/change-cause: "Initial deployment with nginx:1.27-alpine, ConfigMap, Secret, probes, and resource limits"
+spec:
+  replicas: 3
+  revisionHistoryLimit: 10
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: shipfast-nginx
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: shipfast-nginx
+        app.kubernetes.io/version: "1.27"
+        app.kubernetes.io/part-of: shipfast-platform
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: shipfast-config
+          env:
+            - name: APP_WELCOME_MSG
+              valueFrom:
+                configMapKeyRef:
+                  name: shipfast-config
+                  key: WELCOME_MSG
+            - name: API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: shipfast-secret
+                  key: API_KEY
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          volumeMounts:
+            - name: nginx-html
+              mountPath: /usr/share/nginx/html
+              readOnly: true
+            - name: db-secret
+              mountPath: /etc/secrets
+              readOnly: true
+      volumes:
+        - name: nginx-html
+          configMap:
+            name: shipfast-config
+            items:
+              - key: index.html
+                path: index.html
+        - name: db-secret
+          secret:
+            secretName: shipfast-secret
+            defaultMode: 0400
+            items:
+              - key: DB_PASSWORD
+                path: DB_PASSWORD
